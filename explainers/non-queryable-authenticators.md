@@ -211,7 +211,7 @@ possible for the "happy path" case.
 
 ### Partition candidate credentials
 
-The proposal is to partition candidate credentials into **definitely available**
+The proposal is to partition candidate credentials into two sets: **definitely available**
 and **potentially available**. It is possible that a credential is dropped if
 it does not fit into either set.
 
@@ -362,7 +362,7 @@ flag).
 
 If `alwaysShowTransactionDialog` is set to true, the browser would always show
 the Transaction UX, and would always trigger WebAuthn afterwards (which might
-then present UX to the user to plug in a security key, use their phone, etc).
+then present UX to prompt the user to plug in a security key, use their phone, etc).
 The default would remain as false to align with current SPC behavior.
 
 At a specification level, the `alwaysShowTransactionDialog` would simply be a
@@ -372,16 +372,15 @@ have the concept of a "fallback dialog").
 
 #### Allow calling website to make credentials available in the fallback UX
 
-The idea here is to make it always possible for the user to indicate that they
+The idea here is to enable the user to indicate that they
 want to use a passkey by giving users the ability to indicate that they have a
 non-queryable authenticator that they want to use. For example, in Chrome's
 'fallback UX' dialog this ability might look like (engineering mock!):
 
 <img src="non-queryable-authenticators-image-6.png" alt="Image of the SPC fallback dialog in Chrome, with a 'Use my passkey for rp.com' option added alongside 'Cancel' and 'Confirm'" width="50%">
 
-However, we expect it to be challenging to design a good UX in Chrome
-that offers using a passkey to the user without that being confusing or
-visually poor quality - this is an area we still need to explore more.
+However, we suspect that UX
+offering a choice to use a passkey may confuse the user - this is an area we still need to explore more.
 
 ## Browser Bound Key support
 
@@ -422,6 +421,6 @@ WebAuthn dialog.
 
 A simple solution to this could be to regress on the promise to never show
 `rp.com` in the WebAuthn flow unless `rp.com` has set the third-party payment
-bit on their credentials. Instead we would only promise (of course!) that the
+bit on their credentials. Instead we would only promise that the
 browser will never return the signed cryptogram to the calling website if we
 find out **afterwards** that there's no third-party payment bit.

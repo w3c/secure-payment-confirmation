@@ -11,7 +11,7 @@ Stephen McGruer \<smcgruer@chromium.org\>
 
 _Document state: **Proposal**_
 
-_Last updated: 27-Nov-2026_
+_Last updated: 30-Nov-2026_
 
 ## Summary
 

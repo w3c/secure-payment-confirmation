@@ -785,10 +785,7 @@ NOTE: This allows the user agent to not require user activation, for
     dictionary SecurePaymentConfirmationRequest {
         required BufferSource challenge;
         required USVString rpId;
-        sequence<PublicKeyCredentialDescriptor> allowCredentials;
-        // Deprecated; use allowCredentials instead. Temporarily kept for
-        // backwards compatibility and will be removed in a future version.
-        sequence<BufferSource> credentialIds;
+        required sequence<PublicKeyCredentialDescriptor> allowCredentials;
         required PaymentCredentialInstrument instrument;
         unsigned long timeout;
         USVString payeeName;
@@ -816,27 +813,15 @@ members:
     :: The list of credentials for the given instrument. Each entry is a
         {{PublicKeyCredentialDescriptor}}, which allows the caller to specify
         the {{PublicKeyCredentialDescriptor/transports}} for the credential.
-        Exactly one of {{SecurePaymentConfirmationRequest/allowCredentials}}
-        and {{SecurePaymentConfirmationRequest/credentialIds}} must be
-        present.
 
-    : {{SecurePaymentConfirmationRequest/credentialIds}}
-    :: <strong>Deprecated.</strong> The list of credential identifiers for
-        the given instrument. Each entry is treated as a
-        {{PublicKeyCredentialDescriptor}} whose
-        {{PublicKeyCredentialDescriptor/type}} is
-        {{PublicKeyCredentialType/public-key}} and whose
-        {{PublicKeyCredentialDescriptor/transports}} is
-        « {{AuthenticatorTransport/internal}} » (see
-        [[#sctn-steps-to-validate-payment-method-data]]).
-
-        Note: This member is only kept temporarily, so that existing callers
-        keep working while they migrate to
-        {{SecurePaymentConfirmationRequest/allowCredentials}}. It will be
-        removed in a future version of this specification, after which
-        {{SecurePaymentConfirmationRequest/allowCredentials}} will become
-        required. New callers should use
-        {{SecurePaymentConfirmationRequest/allowCredentials}}. See
+        NOTE: Earlier versions of this specification had a `credentialIds`
+        member (a `sequence<BufferSource>` of credential IDs, which were
+        always treated as having the {{AuthenticatorTransport/internal}}
+        transport) instead of
+        {{SecurePaymentConfirmationRequest/allowCredentials}}. Some user
+        agents may still support `credentialIds` for backwards compatibility,
+        but developers should use
+        {{SecurePaymentConfirmationRequest/allowCredentials}} instead. See
         <a href="https://github.com/w3c/secure-payment-confirmation/issues/336">issue
         336</a>.
 
@@ -1090,38 +1075,6 @@ input {{PaymentRequest}} |request| and {{SecurePaymentConfirmationRequest}} |dat
   constructor.https.html
   constructor-validate-payment-method-data.https.html
 </wpt>
-
-1. If |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] and
-    |data|["{{SecurePaymentConfirmationRequest/credentialIds}}"] both
-    [=map/exist=], or neither [=map/exists=], throw a {{TypeError}}.
-
-1. If |data|["{{SecurePaymentConfirmationRequest/credentialIds}}"]
-    [=map/exists=]:
-
-    Note: These substeps are a temporary migration path for the deprecated
-    {{SecurePaymentConfirmationRequest/credentialIds}} member, and will be
-    removed along with it.
-
-    1. Let |descriptors| be an empty [=list=].
-
-    1. For each |id| in |data|["{{SecurePaymentConfirmationRequest/credentialIds}}"]:
-
-        1. If |id| is empty, throw a {{RangeError}}.
-
-        1. [=list/Append=] a new {{PublicKeyCredentialDescriptor}} to
-            |descriptors|, whose fields are:
-
-            : {{PublicKeyCredentialDescriptor/type}}
-            :: {{PublicKeyCredentialType/public-key}}
-            : {{PublicKeyCredentialDescriptor/id}}
-            :: |id|
-            : {{PublicKeyCredentialDescriptor/transports}}
-            :: « {{AuthenticatorTransport/internal}} »
-
-    1. Set |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] to
-        |descriptors|.
-
-    1. [=map/Remove=] |data|["{{SecurePaymentConfirmationRequest/credentialIds}}"].
 
 1. If |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] is empty,
     throw a {{RangeError}}.

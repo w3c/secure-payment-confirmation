@@ -624,12 +624,14 @@ try {
 : <dfn>Steps to silently determine if an SPC Credential is third-party enabled</dfn>
 :: An as-yet undefined process by which a user agent can, given a
     [=Relying Party Identifier=], a [=credential ID=], and a (possibly empty)
-    [=list=] of {{AuthenticatorTransport}} values, silently (i.e.,
+    [=list=] of transports (each a {{DOMString}}), silently (i.e.,
     without user interaction) determine if the credential represented by that ID
     is a [=third-party enabled SPC Credential=].
 
-    If the list of transports is not empty, the user agent should only query
-    authenticators that are reachable through one of those transports.
+    The user agent must ignore any transports in the list that it does not
+    recognize, as [[webauthn-3#enum-transport|WebAuthn does]]. If any
+    transports remain, it should only query authenticators that are reachable
+    through one of them.
 
     NOTE: See <a href="https://github.com/w3c/webauthn/issues/1667">WebAuthn
     issue 1667</a>.
@@ -637,17 +639,18 @@ try {
 : <dfn>Steps to silently determine if a credential is available for the current device</dfn>
 :: An as-yet undefined process by which a user agent can, given a
     [=Relying Party Identifier=], a [=credential ID=], and a (possibly empty)
-    [=list=] of {{AuthenticatorTransport}} values, silently (i.e.,
+    [=list=] of transports (each a {{DOMString}}), silently (i.e.,
     without user interaction) determine if the credential represented by that
     credential ID is available for the current device (i.e., could be
     successfully used as part of a WebAuthn [[webauthn-3#sctn-getAssertion|Get]]
     call).
 
-    If the list of transports is not empty, the user agent should only query
-    authenticators that are reachable through one of those transports. For
-    example, if the list is « {{AuthenticatorTransport/internal}} », the user
-    agent should not query connected roaming authenticators (e.g., security
-    keys).
+    The user agent must ignore any transports in the list that it does not
+    recognize, as [[webauthn-3#enum-transport|WebAuthn does]]. If any
+    transports remain, it should only query authenticators that are reachable
+    through one of them. For example, if the only remaining transport is
+    {{AuthenticatorTransport/internal}}, the user agent should not query
+    connected roaming authenticators (e.g., security keys).
 
     This allows the user agent to only conditionally display
     [[#sctn-transaction-confirmation-ux|the transaction UX]] to the user if
@@ -819,9 +822,14 @@ members:
         always treated as having the {{AuthenticatorTransport/internal}}
         transport) instead of
         {{SecurePaymentConfirmationRequest/allowCredentials}}. Some user
-        agents may still support `credentialIds` for backwards compatibility,
-        but developers should use
-        {{SecurePaymentConfirmationRequest/allowCredentials}} instead. See
+        agents may continue to support `credentialIds` for backwards
+        compatibility. For the widest compatibility, developers can pass both
+        members, listing the same credentials in each. User agents that
+        support both members use
+        {{SecurePaymentConfirmationRequest/allowCredentials}} and ignore
+        `credentialIds` when both are present, while user agents that only
+        support `credentialIds` ignore
+        {{SecurePaymentConfirmationRequest/allowCredentials}}. See
         <a href="https://github.com/w3c/secure-payment-confirmation/issues/336">issue
         336</a>.
 
@@ -1076,17 +1084,16 @@ input {{PaymentRequest}} |request| and {{SecurePaymentConfirmationRequest}} |dat
   constructor-validate-payment-method-data.https.html
 </wpt>
 
+1. [=list/Remove=] all items from
+    |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] whose
+    {{PublicKeyCredentialDescriptor/type}} is not
+    {{PublicKeyCredentialType/public-key}}, so that, as in [[webauthn-3]],
+    descriptors of unknown types are ignored.
+
 1. If |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] is empty,
     throw a {{RangeError}}.
 
 1. For each |descriptor| in |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"]:
-
-    1. If |descriptor|["{{PublicKeyCredentialDescriptor/type}}"] is not
-        {{PublicKeyCredentialType/public-key}}, throw a {{TypeError}}.
-
-        Note: [[webauthn-3]] ignores descriptors with an unknown
-        {{PublicKeyCredentialDescriptor/type}}. Throwing here instead avoids
-        a list that passes validation but has no usable credentials.
 
     1. If |descriptor|["{{PublicKeyCredentialDescriptor/id}}"] is empty, throw
         a {{RangeError}}.

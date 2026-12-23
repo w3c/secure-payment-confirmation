@@ -519,9 +519,9 @@ const request = new PaymentRequest([{
   supportedMethods: "secure-payment-confirmation",
   data: {
     // List of credentials obtained from the bank. The transports for each
-    // credential should be the ones that were returned by
-    // PublicKeyCredential.response.getTransports() when the credential was
-    // registered.
+    // credential are typically the transports (or a subset of them) that
+    // were returned by PublicKeyCredential.response.getTransports() when the
+    // credential was registered.
     allowCredentials: [
       {
         type: "public-key",
@@ -628,9 +628,9 @@ try {
     without user interaction) determine if the credential represented by that ID
     is a [=third-party enabled SPC Credential=].
 
-    The user agent must ignore any transports in the list that it does not
+    The user agent MUST ignore any transports in the list that it does not
     recognize, as [[webauthn-3#enum-transport|WebAuthn does]]. If any
-    transports remain, it should only query authenticators that are reachable
+    transports remain, it SHOULD only query authenticators that are reachable
     through one of them.
 
     NOTE: See <a href="https://github.com/w3c/webauthn/issues/1667">WebAuthn
@@ -645,11 +645,11 @@ try {
     successfully used as part of a WebAuthn [[webauthn-3#sctn-getAssertion|Get]]
     call).
 
-    The user agent must ignore any transports in the list that it does not
+    The user agent MUST ignore any transports in the list that it does not
     recognize, as [[webauthn-3#enum-transport|WebAuthn does]]. If any
-    transports remain, it should only query authenticators that are reachable
+    transports remain, it SHOULD only query authenticators that are reachable
     through one of them. For example, if the only remaining transport is
-    {{AuthenticatorTransport/internal}}, the user agent should not query
+    "{{AuthenticatorTransport/internal}}", the user agent SHOULD NOT query
     connected roaming authenticators (e.g., security keys).
 
     This allows the user agent to only conditionally display
@@ -819,7 +819,7 @@ members:
 
         NOTE: Earlier versions of this specification had a `credentialIds`
         member (a `sequence<BufferSource>` of credential IDs, which were
-        always treated as having the {{AuthenticatorTransport/internal}}
+        always treated as having the "{{AuthenticatorTransport/internal}}"
         transport) instead of
         {{SecurePaymentConfirmationRequest/allowCredentials}}. Some user
         agents may continue to support `credentialIds` for backwards
@@ -1087,8 +1087,7 @@ input {{PaymentRequest}} |request| and {{SecurePaymentConfirmationRequest}} |dat
 1. [=list/Remove=] all items from
     |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] whose
     {{PublicKeyCredentialDescriptor/type}} is not
-    {{PublicKeyCredentialType/public-key}}, so that, as in [[webauthn-3]],
-    descriptors of unknown types are ignored.
+    "{{PublicKeyCredentialType/public-key}}".
 
 1. If |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"] is empty,
     throw a {{RangeError}}.
@@ -1483,23 +1482,17 @@ Note: These steps are only run if the user accepts the
     : {{PublicKeyCredentialRequestOptions/rpId}}
     :: |data|["{{SecurePaymentConfirmationRequest/rpId}}"]
     : {{PublicKeyCredentialRequestOptions/userVerification}}
-    :: {{UserVerificationRequirement/required}}
+    :: "{{UserVerificationRequirement/required}}"
     : {{PublicKeyCredentialRequestOptions/extensions}}
     :: |extensions|
+    : {{PublicKeyCredentialRequestOptions/allowCredentials}}
+    :: |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"]
 
     Note: This algorithm hard-codes "required" as the value for {{PublicKeyCredentialRequestOptions/userVerification}}, because that is what Chrome's initial implementation supports. The current limitations may change. The Working Group invites implementers to share use cases that would benefit from support for other values (e.g., "preferred" or "discouraged").
-
-1. Set |publicKeyOpts|["{{PublicKeyCredentialRequestOptions/allowCredentials}}"]
-    to |data|["{{SecurePaymentConfirmationRequest/allowCredentials}}"].
-
-    Note: The caller-provided {{PublicKeyCredentialDescriptor/transports}}
-    are passed through to [[webauthn-3]] unchanged.
 
 1. Let |outputCredential| be the result of running the algorithm to
     [=Request a Credential=], passing «["{{CredentialRequestOptions/publicKey}}"
     → |publicKeyOpts|]».
-
-    Note: Chrome's current implementation does not pass the full `data.allowCredentials` list to [=Request a Credential=]. Instead, it chooses one credential in the list that matches the current device and passes only that in.
 
     Note: This triggers [[webauthn-3]]'s [[webauthn-3#sctn-getAssertion|Get]] behavior
 

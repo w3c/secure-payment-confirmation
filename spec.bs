@@ -749,7 +749,7 @@ modify steps 2 and 3:
 2. If the [=relevant global object=] of [=request=] does not have
         [=transient activation=], the user agent MAY:
 
-    1. Return [=a promise rejected with=] with a "{{SecurityError}}"
+    1. Return [=a promise rejected with=] a "{{SecurityError}}"
             {{DOMException}}.
 
 3. Otherwise, [=consume user activation=] of the [=relevant global object=].

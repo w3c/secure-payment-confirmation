@@ -749,7 +749,7 @@ modify steps 2 and 3:
 2. If the [=relevant global object=] of [=request=] does not have
         [=transient activation=], the user agent MAY:
 
-    1. Return [=a promise rejected with=] with a "{{SecurityError}}"
+    1. Return [=a promise rejected with=] a "{{SecurityError}}"
             {{DOMException}}.
 
 3. Otherwise, [=consume user activation=] of the [=relevant global object=].
@@ -1378,7 +1378,7 @@ Note: These steps are only run if the user accepts the
 
 1. Let |topOrigin| be the [=top-level origin=] of the [=relevant settings object=] of |request|.
 
-1. Let |payment| be a new a {{AuthenticationExtensionsPaymentInputs}} dictionary,
+1. Let |payment| be a new {{AuthenticationExtensionsPaymentInputs}} dictionary,
     whose fields are:
 
     : {{AuthenticationExtensionsPaymentInputs/isPayment}}

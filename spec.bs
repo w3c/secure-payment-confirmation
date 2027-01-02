@@ -443,7 +443,7 @@ const publicKey = {
     "payment": {
       isPayment: true,
       // An optional list of allowed algorithms. When not present or empty, the
-      // pubKeyCredparams are used defaulting to ES256 and RS256. In this
+      // pubKeyCredParams are used defaulting to ES256 and RS256. In this
       // example ES256 and RS256 are allowed and RS256 is preferred.
       browserBoundPubKeyCredParams: [
         {

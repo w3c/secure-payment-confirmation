@@ -443,7 +443,7 @@ const publicKey = {
     "payment": {
       isPayment: true,
       // An optional list of allowed algorithms. When not present or empty, the
-      // pubKeyCredparams are used defaulting to ES256 and RS256. In this
+      // pubKeyCredParams are used defaulting to ES256 and RS256. In this
       // example ES256 and RS256 are allowed and RS256 is preferred.
       browserBoundPubKeyCredParams: [
         {
@@ -1933,7 +1933,7 @@ algorithms.
 
     1. Let |bbk_id| be either
 
-        1. A byte array intialized as follows:
+        1. A byte array initialized as follows:
 
             1. Let |bbk_id| be an array of length 32.
 
@@ -1941,7 +1941,7 @@ algorithms.
 
         1. The byte array result of serialization of a keypair handle from an
             [=implementation-defined=] key generation procedure. This byte array
-            must identify the key for later retrival when [=get or create a
+            must identify the key for later retrieval when [=get or create a
             browser bound key|getting or creating a browser bound key=].
 
         Note: Many cryptographic APIs may return an identifier, handle, or
@@ -1949,7 +1949,7 @@ algorithms.
             key. For example when the private key is stored in a secure
             element, the private key is not directly available to the user
             agent, and the identifier/handle/wrapped_key must be passed into
-            another function of the cryptographi API in order to be used.
+            another function of the cryptographic API in order to be used.
 
     1. [=map/Set=] [=keypair_map=][|bbk_id|] to |bbk_and_algorithm|.
 
@@ -2452,7 +2452,7 @@ signature.
 An attacker posing as a merchant may attempt to substitute a [=browser bound
 key|BBK=] public key with another, where the attacker controls the
 corresponding private key. Later, the attacker, now impersonating the user,
-vists a merchant website and signs the SPC cryptogram using the attacker's
+visits a merchant website and signs the SPC cryptogram using the attacker's
 private key when the merchant calls SPC. The attacker has defeated the
 device binding aspect of the BBK.
 

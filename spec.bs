@@ -566,24 +566,25 @@ const request = new PaymentRequest([{
         alg: -257 // "RS256"
       }
     ]
-  }], {
-    total: {
-      label: "Total",
-      amount: {
-        currency: "USD",
-        value: "5.00",
-      },
+  }
+}], {
+  total: {
+    label: "Total",
+    amount: {
+      currency: "USD",
+      value: "5.00",
     },
-  });
+  },
+});
 
 try {
   const response = await request.show();
   await response.complete('success');
 
-  // response.data is a PublicKeyCredential, with a clientDataJSON that
+  // response.details is a PublicKeyCredential. Its response.clientDataJSON
   // contains the transaction data for verification by the issuing bank.
 
-  /* send response.data to the issuing bank for verification */
+  /* send response.details to the issuing bank for verification */
 } catch (err) {
   /* SPC cannot be used; merchant should fallback to traditional flows */
 }
@@ -951,7 +952,7 @@ whether to initiate a SPC flow:
 
 <pre class="example" id="available-example" highlight="js">
 const spcAvailable =
-    PaymentRequest &&
+    window.PaymentRequest &&
     PaymentRequest.securePaymentConfirmationAvailability &&
     await PaymentRequest.securePaymentConfirmationAvailability() === 'available';
 </pre>
@@ -1000,7 +1001,7 @@ This API allows a developer to check for specific supported features when
 deciding whether to initiate a Secure Payment Confirmation flow, as follows:
 
 <pre class="example" id="capabilities-example" highlight="js">
-if (PaymentRequest && PaymentRequest.getSecurePaymentConfirmationCapabilities) {
+if (window.PaymentRequest && PaymentRequest.getSecurePaymentConfirmationCapabilities) {
     const capabilities = await PaymentRequest.getSecurePaymentConfirmationCapabilities();
     if (capabilities.browserBoundKeyHardware) {
         // When the SPC API is used, hardware backed BBKs will be available.
